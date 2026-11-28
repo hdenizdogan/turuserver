@@ -244,8 +244,8 @@ services:
 #      - /mnt/media/Shows:/tv #optional
 #      - /mnt/media/Music:/music #optional
 #      - /mnt/media/downloads:/downloads #optional
-#    ports:
-#      - 6262:6262
+##    ports:
+##      - 6262:6262
 #    restart: unless-stopped
  
 
@@ -266,8 +266,8 @@ services:
 #  homepage: # reverse proxy to 3010
 #    image: ghcr.io/gethomepage/homepage:latest
 #    container_name: homepage
-#    ports:
-#      - "3000:3010"
+##    ports:
+##      - "3010:3010"
 #    volumes:
 #      - /mnt/docker/homepage:/app/config
 #      - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -282,8 +282,8 @@ services:
 #      - /mnt/docker/homarr/appdata:/appdata
 #    environment:
 #      - SECRET_ENCRYPTION_KEY=$SECRET_ENCRYPTION_KEY
-#    ports:
-#      - '7575:7575'
+##    ports:
+##      - '7575:7575'
 
   immich:
     container_name: immich
@@ -311,8 +311,8 @@ services:
       - /mnt/immichdata:/photos
       - /mnt/docker/immich/libraries:/libraries
       - /etc/localtime:/etc/localtime:ro
-  #  ports:
-  #    - '2283:2283'
+#    ports:
+#      - '2283:2283'
     depends_on:
       - database
     restart: unless-stopped
@@ -394,8 +394,8 @@ services:
       - /mnt/docker/lidatube:/lidatube/config
       - /mnt/media/Music:/lidatube/downloads
       - /etc/localtime:/etc/localtime:ro
-    ports:
-      - "5000:5000"
+#    ports:
+#      - "5000:5000"
     restart: unless-stopped
     environment:
       - lidarr_address=${LIDARR_ADDRESS}
@@ -480,8 +480,8 @@ services:
 #      tsdproxy.name: "navidrome"
 #      tsdproxy.funnel: "true"
 #      tsdproxy.container_port: 4533
-    ports:
-      - "4533:4533"
+#    ports:
+#      - "4533:4533"
     restart: unless-stopped
     environment:
       - ND_BASEURL=https://navidrome.${DOMAIN}
@@ -600,8 +600,8 @@ services:
       tsdproxy.name: "navidrome"
       tsdproxy.funnel: "true"
       tsdproxy.container_port: 8080
-    ports:
-      - "5274:8080"
+#    ports:
+#      - "5274:8080"
     environment:
       - TZ=${TZ}
       # Navidrome (SUBSONIC_URL should be http://navidrome:4533)
@@ -716,7 +716,7 @@ services:
     container_name: qbittorrent
     restart: unless-stopped
 #    ports:
-#      - "8090:8080"
+#      - "8080:8080"
 #      - "6881:6881"
     environment:
       - PUID=${PUID}
@@ -1072,6 +1072,7 @@ services:
     restart: unless-stopped
 #    ports:
 #      - ${PORT:-3000}:80
+
   yt-dlp-shim:
     image: ghcr.io/winters27/octo-yt-dlp-shim:latest
     container_name: yt-dlp-shim
@@ -1108,19 +1109,19 @@ services:
 #      - /var/run/docker.sock:/var/run/docker.sock
 #    command: --cleanup --no-startup-message --include-restarting --schedule "0 0 4 * * *"
 
-#  wizarr: # reverse proxy to http://wizarr:5690
-#    container_name: wizarr
-#    image: ghcr.io/wizarrrr/wizarr:latest
-#    restart: unless-stopped
+  wizarr: # reverse proxy to http://wizarr:5690
+    container_name: wizarr
+    image: ghcr.io/wizarrrr/wizarr:latest
+    restart: unless-stopped
 #    ports:
 #      - '5690:5690'
-#    volumes:
-#      - /mnt/docker/wizarr:/data
-#    environment:
-#      - PUID=${PUID}
-#      - PGID=${PGID}
-#      - TZ=${TZ}
-#      - DISABLE_BUILTIN_AUTH=false
+    volumes:
+      - /mnt/docker/wizarr:/data
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - DISABLE_BUILTIN_AUTH=false
 
 
 #volumes:
