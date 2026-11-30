@@ -285,53 +285,72 @@ services:
 ##    ports:
 ##      - '7575:7575'
 
-  immich:
+#  immich:
+#    container_name: immich
+#    image: ghcr.io/imagegenius/immich:openvino
+#    devices:
+#      - /dev/dri:/dev/dri
+#    # If OpenVINO doesn't detect the GPU, some setups also need:
+#    # device_cgroup_rules:
+#    #   - 'c 189:* rmw'
+#    # and an extra volume: - /dev/bus/usb:/dev/bus/usb
+#    environment:
+#      - PUID=${PUID}
+#      - PGID=${PGID}
+#      - TZ=${TZ}
+#      - DB_HOSTNAME=immich_postgres
+#      - DB_USERNAME=${DB_USERNAME}
+#      - DB_PASSWORD=${DB_PASSWORD}
+#      - DB_DATABASE_NAME=${DB_DATABASE_NAME}
+#      - REDIS_HOSTNAME=localhost
+#      - DOCKER_MODS=imagegenius/mods:universal-redis
+#      - SERVER_PORT=2283
+#      - MACHINE_LEARNING_WORKERS=1
+#    volumes:
+#      - /mnt/docker/immich/config:/config
+#      - /mnt/immichdata:/photos
+#      - /mnt/docker/immich/libraries:/libraries
+#      - /etc/localtime:/etc/localtime:ro
+##    ports:
+##      - '2283:2283'
+#    depends_on:
+#      - database
+#    restart: unless-stopped
+
+  immich: # reverse proxy to 2283
     container_name: immich
-    image: ghcr.io/imagegenius/immich:openvino
+    image: ghcr.io/immich-app/immich-server:release
     devices:
       - /dev/dri:/dev/dri
-    # If OpenVINO doesn't detect the GPU, some setups also need:
-    # device_cgroup_rules:
-    #   - 'c 189:* rmw'
-    # and an extra volume: - /dev/bus/usb:/dev/bus/usb
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-      - DB_HOSTNAME=immich_postgres
-      - DB_USERNAME=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_DATABASE_NAME=${DB_DATABASE_NAME}
-      - REDIS_HOSTNAME=localhost
-      - DOCKER_MODS=imagegenius/mods:universal-redis
-      - SERVER_PORT=2283
-      - MACHINE_LEARNING_WORKERS=1
     volumes:
-      - /mnt/docker/immich/config:/config
-      - /mnt/immichdata:/photos
-      - /mnt/docker/immich/libraries:/libraries
+      - /mnt/immichdata:/data
       - /etc/localtime:/etc/localtime:ro
+    environment:
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_DATABASE_NAME=${DB_DATABASE_NAME}
 #    ports:
 #      - '2283:2283'
     depends_on:
+      - redis
       - database
     restart: unless-stopped
 
 
-#  immich-machine-learning:
-#    container_name: immich_machine_learning
-#  # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
-#  # Example tag: ${IMMICH_VERSION:-release}-cuda
-#    image: ghcr.io/immich-app/immich-machine-learning:release-openvino
-#  # extends: # uncomment this section for hardware acceleration - see https://docs.immich.app/features/ml-hardware-acceleration
-#  #   file: hwaccel.ml.yml
-#  #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
-#    volumes:
-#      - /mnt/docker/immich/immich_machine_learning/cache:/cache
-#    restart: unless-stopped
-#    extends:
-#      file: hwaccel.ml.yml
-#      service: openvino
+  immich-machine-learning:
+    container_name: immich_machine_learning
+  # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
+  # Example tag: ${IMMICH_VERSION:-release}-cuda
+    image: ghcr.io/immich-app/immich-machine-learning:release-openvino
+  # extends: # uncomment this section for hardware acceleration - see https://docs.immich.app/features/ml-hardware-acceleration
+  #   file: hwaccel.ml.yml
+  #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
+    volumes:
+      - /mnt/docker/immich/immich_machine_learning/cache:/cache
+    restart: unless-stopped
+    extends:
+      file: hwaccel.ml.yml
+      service: openvino
 
 
 #  jellystat: # reverse proxy to http://jellystat:3000
@@ -746,14 +765,14 @@ services:
       - /mnt/media/downloads:/downloads
 
 
-#  redis: # for immich
-#    container_name: immich_redis
-#    image: docker.io/valkey/valkey:9@sha256:8e8d64b405ce18f41b8e5ee20aa4687a8ed0022d1298f2ce31cdcf3a76e09411
-#    healthcheck:
-#      test: redis-cli ping || exit 1
-#    restart: unless-stopped
-#    volumes:
-#      - /mnt/docker/immich/redis:/data
+  redis: # for immich
+    container_name: immich_redis
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9df
+    healthcheck:
+      test: redis-cli ping || exit 1
+    restart: unless-stopped
+    volumes:
+      - /mnt/docker/immich/redis:/data
 
 
   seerr: # reverse proxy to http://seerr:5055
