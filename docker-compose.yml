@@ -956,6 +956,7 @@ services:
 #    environment:
 #      - STGUIADDRESS=syncthing.${DOMAIN}
     volumes:
+      - /mnt/docker/syncthing:/config
       - /mnt/syncthing:/var/syncthing
     network_mode: host
     restart: unless-stopped
