@@ -953,8 +953,10 @@ services:
   syncthing:
     image: syncthing/syncthing
     container_name: syncthing
-#    environment:
-#      - STGUIADDRESS=syncthing.${DOMAIN}
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
     volumes:
       - /mnt/docker/syncthing:/config
       - /mnt/syncthing:/var/syncthing
