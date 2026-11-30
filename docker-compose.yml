@@ -958,8 +958,8 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - /mnt/docker/syncthing:/config
-      - /mnt/syncthing:/var/syncthing
+      - /mnt/docker/syncthing/config:/var/syncthing/config
+      - /mnt/syncthing/:/var/syncthing
     network_mode: host
     restart: unless-stopped
     healthcheck:
