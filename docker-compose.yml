@@ -175,9 +175,8 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_DB: ${DB_DATABASE_NAME}
-      POSTGRES_INITDB_ARGS: '--data-checksums'
-    # Uncomment the DB_STORAGE_TYPE: 'HDD' var if your database isn't stored on SSDs
-    # DB_STORAGE_TYPE: 'HDD'
+      POSTGRES_INITDB_ARGS: --data-checksums
+      DB_STORAGE_TYPE: SSD
     volumes:
     # Do not edit the next line. If you want to change the database storage location on your system, edit the value of DB_DATA_LOCATION in the .env file
       - /mnt/docker/immich/postgres:/var/lib/postgresql/data
@@ -319,7 +318,7 @@ services:
 
   immich: # reverse proxy to 2283
     container_name: immich
-    image: ghcr.io/immich-app/immich-server:release
+    image: ghcr.io/immich-app/immich-server:v3
     devices:
       - /dev/dri:/dev/dri
     volumes:
@@ -335,22 +334,24 @@ services:
       - redis
       - database
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 
   immich-machine-learning:
     container_name: immich_machine_learning
   # For hardware acceleration, add one of -[armnn, cuda, rocm, openvino, rknn] to the image tag.
   # Example tag: ${IMMICH_VERSION:-release}-cuda
-    image: ghcr.io/immich-app/immich-machine-learning:release-openvino
-  # extends: # uncomment this section for hardware acceleration - see https://docs.immich.app/features/ml-hardware-acceleration
-  #   file: hwaccel.ml.yml
-  #   service: cpu # set to one of [armnn, cuda, rocm, openvino, openvino-wsl, rknn] for accelerated inference - use the `-wsl` version for WSL2 where applicable
+    image: ghcr.io/immich-app/immich-machine-learning:v3-openvino
     volumes:
       - /mnt/docker/immich/immich_machine_learning/cache:/cache
     restart: unless-stopped
-    extends:
-      file: hwaccel.ml.yml
-      service: openvino
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+    healthcheck:
+      disable: false
+    devices:
+      - /dev/dri:/dev/dri
 
 
 #  jellystat: # reverse proxy to http://jellystat:3000
@@ -767,12 +768,10 @@ services:
 
   redis: # for immich
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9df
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping || exit 1
     restart: unless-stopped
-    volumes:
-      - /mnt/docker/immich/redis:/data
 
 
   seerr: # reverse proxy to http://seerr:5055
