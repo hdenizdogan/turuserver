@@ -954,7 +954,7 @@ services:
     image: syncthing/syncthing
     container_name: syncthing
     environment:
-      - STGUIADDRESS=syncthing.${DOMAIN]
+      - STGUIADDRESS=syncthing.${DOMAIN}
     volumes:
       - /mnt/syncthing:/var/syncthing
     network_mode: host
