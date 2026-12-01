@@ -780,6 +780,9 @@ services:
 #    ports:
 #      - "8000:8000"
     environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
       - OPTIONS=--private-repos
     volumes:
       - /mnt/backup:/data
