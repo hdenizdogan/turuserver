@@ -150,10 +150,6 @@ radarr.{$DOMAIN} {
 	reverse_proxy radarr:7878
 }
 
-restic.{$DOMAIN} {
-	reverse_proxy restic:8000
-}
-
 seerr.{$DOMAIN} {
 	reverse_proxy seerr:5055
 }
