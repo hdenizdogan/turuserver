@@ -78,10 +78,6 @@ feishin.{$DOMAIN} {
 	reverse_proxy feishin:9180
 }
 
-filebrowser.{$DOMAIN} {
-	reverse_proxy filebrowser:80
-}
-
 holyarrs.{$DOMAIN} {
 	reverse_proxy holyarrs:6262
 }
