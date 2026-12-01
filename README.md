@@ -13,6 +13,8 @@ A self-hosted media server stack running on Docker, with three independent acces
 | Service | Description | Port |
 |---|---|---|
 | [Jellyfin](#jellyfin) | Media server (movies, shows, music) | `8096` (host network) |
+| [Jellystat](#jellystat) | Jellyfin statistics dashboard | `3000` |
+| [Jellystat DB](#jellystat) | PostgreSQL 15 backend for Jellystat | `5432` (internal) |
 | [Sonarr](#sonarr--radarr--lidarr--bazarr--prowlarr) | TV show management | `8989` |
 | [Radarr](#sonarr--radarr--lidarr--bazarr--prowlarr) | Movie management | `7878` |
 | [Lidarr](#sonarr--radarr--lidarr--bazarr--prowlarr) | Music management | `8686` |
@@ -39,9 +41,9 @@ A self-hosted media server stack running on Docker, with three independent acces
 | [TSDProxy](#tsdproxy) | Tailscale reverse proxy | `8080` (internal) |
 | [Caddy](#caddy) | Reverse proxy with TLS (`caddy-cloudflare`) | `80`, `443` |
 
-Only Caddy (`80`/`443`), Sonarr, Radarr, Lidarr, Bazarr and Seerr publish host ports; Jellyfin is reachable on the host at `8096` because it uses host networking. Everything else is reachable only through Caddy, Cloudflared or TSDProxy.
+Only Caddy (`80`/`443`), Jellystat, Sonarr, Radarr, Lidarr, Bazarr and Seerr publish host ports; Jellyfin is reachable on the host at `8096` because it uses host networking. Everything else is reachable only through Caddy, Cloudflared or TSDProxy.
 
-> The following services are currently **commented out** in `docker-compose.yml`: AdGuard, Arcane, Beszel (+ agent), standalone Caddy, Feishin, Glances, Holyarrs, Home Assistant, Homepage, Homarr, Jellystat (+ DB), Lingarr, LibreTranslate, Meilisearch, Navidrome Import, Nextcloud AIO, NextExplorer, Nginx, NPM, Octo Fiesta, Sharkord, Slskd, Soulsync, Speedtest, Stirling PDF, Subgen, Synapse, Tailscale, Tdarr, Tracearr (+ Timescale/Redis), Wizarr and the older `imagegenius/immich` image. Caddy still carries route definitions for many of them — see [Notes](#-notes).
+> The following services are currently **commented out** in `docker-compose.yml`: AdGuard, Arcane, Beszel (+ agent), standalone Caddy, Feishin, Glances, Holyarrs, Home Assistant, Homepage, Homarr, Lingarr, LibreTranslate, Meilisearch, Navidrome Import, Nextcloud AIO, NextExplorer, Nginx, NPM, Octo Fiesta, Sharkord, Slskd, Soulsync, Speedtest, Stirling PDF, Subgen, Synapse, Tailscale, Tdarr, Tracearr (+ Timescale/Redis), Wizarr and the older `imagegenius/immich` image. Caddy still carries route definitions for many of them — see [Notes](#-notes).
 
 ---
 
@@ -62,6 +64,9 @@ Media and config are stored on the host:
 │   ├── jellyfin/
 │   │   ├── jellyfin_config/
 │   │   └── jellyfin_cache/
+│   ├── jellystat/
+│   │   ├── jellystat-backup-data/
+│   │   └── jellystat-db/postgres-data/
 │   ├── sonarr/
 │   ├── radarr/
 │   ├── lidarr/
@@ -119,6 +124,13 @@ TUNNEL_TOKEN=your_cloudflare_tunnel_token
 DOMAIN=yourdomain.com
 OLDDOMAIN=youroldomain.com   # Legacy Tailscale domain (still passed to Caddy)
 
+# Jellystat DB
+JELLYSTATDB_POSTGRES_USER=jellystat
+JELLYSTATDB_POSTGRES_PASSWORD=strongpassword
+JELLYSTATDB_POSTGRES_IP=jellystat-db
+JELLYSTATDB_POSTGRES_PORT=5432
+JELLYSTAT_JWT_SECRET=your_jwt_secret
+
 # Immich
 DB_PASSWORD=strongpassword
 DB_USERNAME=postgres
@@ -145,7 +157,7 @@ SLSKD_SLSK_PASSWORD=your_slskd_password     # only used if Slskd is re-enabled
 WATCHTOWER_NOTIFICATION_URL=
 ```
 
-> Note: variables for services that are currently commented out (`JELLYSTAT*`, `BESZEL_*`, `SLSKD_API_KEY`, `SPOTIFY_CLIENT_*`, `CALLBACK_URI`, `SECRET_ENCRYPTION_KEY`, `MEILI_MASTER_KEY`, `ARCANE_ENCRYPTION_KEY`, `TIMESCALE_DB_PASSWORD`, `JWT_SECRET`, `COOKIE_SECRET`, `DEEZER_ARL`, `SUBSONIC_URL`, etc.) are not needed unless you re-enable the corresponding services. The Immich storage paths are hardcoded in the compose file, so `UPLOAD_LOCATION` and `DB_DATA_LOCATION` are no longer used.
+> Note: variables for services that are currently commented out (`BESZEL_*`, `SLSKD_API_KEY`, `SPOTIFY_CLIENT_*`, `CALLBACK_URI`, `SECRET_ENCRYPTION_KEY`, `MEILI_MASTER_KEY`, `ARCANE_ENCRYPTION_KEY`, `TIMESCALE_DB_PASSWORD`, `JWT_SECRET`, `COOKIE_SECRET`, `DEEZER_ARL`, `SUBSONIC_URL`, etc.) are not needed unless you re-enable the corresponding services. The Immich storage paths are hardcoded in the compose file, so `UPLOAD_LOCATION` and `DB_DATA_LOCATION` are no longer used.
 
 ---
 
@@ -213,7 +225,7 @@ All blocks use `reverse_proxy` directly. Any subdomain without a block falls thr
 | `holyarrs.yourdomain.com` | `holyarrs:6262` | service commented out |
 | `immich.yourdomain.com` | `immich:2283` | active |
 | `jellyfin.yourdomain.com` | `172.17.0.1:8096` | active |
-| `jellystat.yourdomain.com` | `jellystat:3000` | service commented out |
+| `jellystat.yourdomain.com` | `jellystat:3000` | active |
 | `lidarr.yourdomain.com` | `lidarr:8686` | active |
 | `lidatube.yourdomain.com` | `lidatube:5000` | active |
 | `lingarr.yourdomain.com` | `lingarr:9876` | service commented out |
@@ -296,6 +308,9 @@ The compose file still passes `OLDDOMAIN` to Caddy and mounts `/mnt/docker/tsdpr
 
 ### Jellyfin
 Media server with hardware transcoding via `/dev/dri` (Intel QSV / VAAPI). Runs with `network_mode: host` so Caddy can proxy it at `172.17.0.1:8096`. The `/mnt/media` library is mounted at `/media`. The TSDProxy labels are currently commented out, so it is no longer exposed via Tailscale/Funnel.
+
+### Jellystat
+Statistics and history dashboard for Jellyfin, backed by a dedicated PostgreSQL 15.2 container (`jellystat-db`, data in `/mnt/docker/jellystat/jellystat-db/postgres-data`). Backups are stored in `/mnt/docker/jellystat/jellystat-backup-data`. It publishes host port `3000` and is also reachable via Caddy at `jellystat.yourdomain.com`.
 
 ### Sonarr / Radarr / Lidarr / Bazarr / Prowlarr
 The standard *arr stack for automated media management. Sonarr, Radarr and Lidarr mount their library folders (`/mnt/media/Shows`, `/mnt/media/Movies`, `/mnt/media/Music`), plus `/mnt/media/downloads` and `/mnt/media/Manual Download`. Lidarr additionally mounts `/mnt/media/staging`. Bazarr mounts all of `/mnt/media`. Sonarr, Radarr, Lidarr and Bazarr publish their web UI ports to the host; Prowlarr is internal only.
@@ -392,7 +407,7 @@ docker exec caddy-cloudflare caddy reload --config /etc/caddy/Caddyfile
 
 ## 📝 Notes
 
-- **Commented-out services** are listed in the [Stack Overview](#-stack-overview). The Caddyfile still carries routes for many of them (adguard, arcane, beszel, feishin, filebrowser, holyarrs, jellystat, lingarr, nextexplorer, sharkord, slskd, soulsync, speedtest, stirling, synapse, tracearr, wizarr), so those subdomains will fail to connect until the matching compose service is uncommented. `filebrowser` has no compose service at all. The `homepage` route has been removed from the Caddyfile.
+- **Commented-out services** are listed in the [Stack Overview](#-stack-overview). The Caddyfile still carries routes for many of them (adguard, arcane, beszel, feishin, filebrowser, holyarrs, lingarr, nextexplorer, sharkord, slskd, soulsync, speedtest, stirling, synapse, tracearr, wizarr), so those subdomains will fail to connect until the matching compose service is uncommented. `filebrowser` has no compose service at all. The `homepage` route has been removed from the Caddyfile.
 - **Navidrome has two routes**: `navidrome.yourdomain.com` goes through Octo, while `navidrome2.yourdomain.com` goes straight to Navidrome — useful as a fallback if Octo is down.
 - **Octo ↔ Slskd**: Octo's Soulseek environment variables reference a Slskd instance that is currently disabled.
 - **Immich** now runs as separate `immich-server`, `immich-machine-learning`, Postgres and Valkey containers. The previous `imagegenius/immich` all-in-one block is commented out, and `hwaccel.ml.yml` is no longer used (devices are set directly in the compose file).
