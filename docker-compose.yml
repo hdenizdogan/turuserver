@@ -773,6 +773,16 @@ services:
       test: redis-cli ping || exit 1
     restart: unless-stopped
 
+  rest-server:
+    image: restic/rest-server:latest
+    container_name: restic-rest
+    restart: unless-stopped
+#    ports:
+#      - "8000:8000"
+    environment:
+      - OPTIONS=--private-repos
+    volumes:
+      - /mnt/backup:/data
 
   seerr: # reverse proxy to http://seerr:5055
     image: ghcr.io/seerr-team/seerr:latest
@@ -950,24 +960,23 @@ services:
 ##    ports:
 ##      - "8008:8008"
 
-  syncthing:
-    image: syncthing/syncthing
-    container_name: syncthing
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - /mnt/docker/syncthing/:/var/syncthing/config
-      - /mnt/syncthing/:/data
-    network_mode: host
-    restart: unless-stopped
-    healthcheck:
-      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
-      interval: 1m
-      timeout: 10s
-      retries: 3
-
+#  syncthing:
+#    image: syncthing/syncthing
+#    container_name: syncthing
+#    environment:
+#      - PUID=${PUID}
+#      - PGID=${PGID}
+#      - TZ=${TZ}
+#    volumes:
+#      - /mnt/docker/syncthing/:/var/syncthing/config
+#      - /mnt/syncthing/:/data
+#    network_mode: host
+#    restart: unless-stopped
+#    healthcheck:
+#      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+#      interval: 1m
+#      timeout: 10s
+#      retries: 3
 
 #  tailscale:
 #    image: tailscale/tailscale:latest
