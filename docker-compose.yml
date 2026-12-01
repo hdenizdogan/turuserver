@@ -773,9 +773,9 @@ services:
       test: redis-cli ping || exit 1
     restart: unless-stopped
 
-  rest-server:
+  restic:
     image: restic/rest-server:latest
-    container_name: restic-rest
+    container_name: restic
     restart: unless-stopped
 #    ports:
 #      - "8000:8000"
