@@ -949,23 +949,6 @@ services:
 ##    ports:
 ##      - "8008:8008"
 
-  syncthing:
-    image: syncthing/syncthing
-    container_name: syncthing
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - /mnt/docker/syncthing/:/var/syncthing/config
-      - /mnt/syncthing/:/data
-    network_mode: host
-    restart: unless-stopped
-    healthcheck:
-      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
-      interval: 1m
-      timeout: 10s
-      retries: 3
 
 #  tailscale:
 #    image: tailscale/tailscale:latest

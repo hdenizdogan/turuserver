@@ -183,10 +183,6 @@ synapse.{$DOMAIN} {
 	reverse_proxy synapse:8008
 }
 
-syncthing.{$DOMAIN} {
-	reverse_proxy 172.17.0.1:8384
-}
-
 tracearr.{$DOMAIN} {
 	reverse_proxy tracearr:3020
 }
