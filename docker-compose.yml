@@ -834,7 +834,6 @@ services:
     volumes:
       - /mnt/docker/slskd/:/app
       - /mnt/media/downloads:/app/downloads
-      - /mnt/media/Music:/share
       - /mnt/media/Music:/music
     restart: unless-stopped
 
