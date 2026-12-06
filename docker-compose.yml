@@ -633,14 +633,7 @@ services:
       - Subsonic__DownloadOnPlay=false
       - Subsonic__LidarrAlbumOnPlay=false
       - YouTube__ShimUrl=http://yt-dlp-shim:8080
-      # Hearts: Lidarr only
-      - Lidarr__BaseUrl=http://lidarr:8686
-      - Lidarr__ApiKey=${LIDARR_API_KEY}
-      - Lidarr__RootFolderPath=/music
-      - Lidarr__CompletionMode=Imported
       # Discovery / radio
-      - LastFm__ApiKey=${ND_LASTFM_APIKEY}
-      - LastFm__ApiSecret=${ND_LASTFM_SECRET}
       - RadioSources__SoundsAlike=true # octo-sonic installed
       - Metadata__FetchLyrics=true
       # Soulseek
