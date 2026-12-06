@@ -799,12 +799,12 @@ services:
     image: slskd/slskd:latest
     container_name: slskd
     environment:
-      - SLSKD_REMOTE_CONFIGURATION: true
-      - SLSKD_API_KEY: ${SLSKD_API_KEY}
-      - SLSKD_SLSK_USERNAME: ${SLSKD_SLSK_USERNAME}
-      - SLSKD_SLSK_PASSWORD: ${SLSKD_SLSK_PASSWORD}
-      - SLSKD_DOWNLOADS_DIR: /music
-      - TZ: ${TZ}
+      - SLSKD_REMOTE_CONFIGURATION=true
+      - SLSKD_API_KEY=${SLSKD_API_KEY}
+      - SLSKD_SLSK_USERNAME=${SLSKD_SLSK_USERNAME}
+      - SLSKD_SLSK_PASSWORD=${SLSKD_SLSK_PASSWORD}
+      - SLSKD_DOWNLOADS_DIR=/music
+      - TZ=${TZ}
 #    ports:
 #      - "5030:5030"
 #      - "50300:50300"
