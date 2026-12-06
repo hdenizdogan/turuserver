@@ -746,6 +746,21 @@ services:
       test: redis-cli ping || exit 1
     restart: unless-stopped
 
+  rewind:
+    image: bernardogiordano/rewind:latest
+    container_name: rewind
+    restart: unless-stopped
+#    ports:
+#      - "42000:4000"
+    environment:
+      - PORT=4000
+      - NAVIDROME_URL=${NAVIDROME_URL}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - DB_PATH=/data/navidrome.db
+      - TZ=${TZ}
+    volumes:
+      - /mnt/docker/navidrome:/data:ro
+
   seerr: # reverse proxy to http://seerr:5055
     image: ghcr.io/seerr-team/seerr:latest
     init: true

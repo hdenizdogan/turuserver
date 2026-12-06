@@ -142,6 +142,10 @@ radarr.{$DOMAIN} {
 	reverse_proxy radarr:7878
 }
 
+rewind.{$DOMAIN} {
+	reverse_proxy rewind:4000
+}
+
 seerr.{$DOMAIN} {
 	reverse_proxy seerr:5055
 }
