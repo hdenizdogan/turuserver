@@ -688,7 +688,7 @@ services:
       - TZ=${TZ}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - /mnt/docker/portainer_data:/data
+      - /mnt/docker/portainer:/data
 
   prowlarr: # reverse proxy to http://prowlarr:9696
     image: lscr.io/linuxserver/prowlarr:latest
