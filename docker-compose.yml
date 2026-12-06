@@ -754,8 +754,7 @@ services:
 #      - "42000:4000"
     environment:
       - PORT=4000
-      - NAVIDROME_URL=http://navidrome:4533
-      - SESSION_SECRET=${SESSION_SECRET}
+      - NAVIDROME_URL=https://navidrome.${DOMAIN}
       - DB_PATH=/data/navidrome.db
       - TZ=${TZ}
     volumes:
