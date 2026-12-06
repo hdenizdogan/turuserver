@@ -624,22 +624,6 @@ services:
 #      - "5274:8080"
     environment:
       - TZ=${TZ}
-      # Navidrome (SUBSONIC_URL should be http://navidrome:4533)
-      - Subsonic__Url=http://navidrome:4533
-      - Subsonic__AdminUsername=${SUBSONIC_ADMIN_USERNAME}
-      - Subsonic__AdminPassword=${SUBSONIC_ADMIN_PASSWORD}
-      - Library__DownloadPath=/music
-      # Stream only: playing never downloads
-      - Subsonic__DownloadOnPlay=false
-      - Subsonic__LidarrAlbumOnPlay=false
-      - YouTube__ShimUrl=http://yt-dlp-shim:8080
-      # Discovery / radio
-      - RadioSources__SoundsAlike=true # octo-sonic installed
-      - Metadata__FetchLyrics=true
-      # Soulseek
-      - Soulseek__BaseUrl=http://slskd:5030
-      - Soulseek__Username=${SLSKD_USERNAME}
-      - Soulseek__Password=${SLSKD_SLSK_PASSWORD}
     volumes:
       - /mnt/media/Music:/music
       - /mnt/docker/octo/config:/app/config
