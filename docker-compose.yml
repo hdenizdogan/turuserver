@@ -334,8 +334,6 @@ services:
       - redis
       - database
     restart: unless-stopped
-    healthcheck:
-      disable: false
 
 
   immich-machine-learning:
@@ -348,8 +346,6 @@ services:
     restart: unless-stopped
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
-    healthcheck:
-      disable: false
     devices:
       - /dev/dri:/dev/dri
 
