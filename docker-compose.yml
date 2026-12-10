@@ -216,16 +216,6 @@ services:
     volumes:
       - /mnt/docker/flaresolverr:/config
 
-  free-games-claimer:
-    image: ghcr.io/vogler/free-games-claimer
-    container_name: free-games-claimer
-#    ports:
-#      - "6080:6080"
-    volumes:
-      - /mnt/docker/fgc:/fgc/data
-    pull_policy: always
-    restart: unless-stopped
-
 
 #  glances:
 #    image: nicolargo/glances:latest
