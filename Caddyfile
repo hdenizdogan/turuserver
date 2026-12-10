@@ -78,8 +78,8 @@ feishin.{$DOMAIN} {
 	reverse_proxy feishin:9180
 }
 
-free-game-claimer.{$DOMAIN} {
-	reverse_proxy free-game-claimer:6080
+free-games-claimer.{$DOMAIN} {
+	reverse_proxy free-games-claimer:6080
 }
 
 holyarrs.{$DOMAIN} {
