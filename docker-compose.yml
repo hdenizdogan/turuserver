@@ -647,17 +647,17 @@ services:
 #      - /mnt/media/Music:/app/downloads
 #      - /mnt/docker/octo-fiesta:/config
 
-  portainer: # reverse proxy to http://portainer:9000
-    image: portainer/portainer-ce:latest
-    container_name: portainer
-    restart: unless-stopped
-#    ports:
-#      - "9000:9000"
-    environment:
-      - TZ=${TZ}
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /mnt/docker/portainer:/data
+#  portainer: # reverse proxy to http://portainer:9000
+#    image: portainer/portainer-ce:latest
+#    container_name: portainer
+#    restart: unless-stopped
+##    ports:
+##      - "9000:9000"
+#    environment:
+#      - TZ=${TZ}
+#    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock
+#      - /mnt/docker/portainer:/data
 
   prowlarr: # reverse proxy to http://prowlarr:9696
     image: lscr.io/linuxserver/prowlarr:latest
