@@ -336,6 +336,8 @@ services:
       - redis
       - database
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 
   immich-machine-learning:
@@ -350,6 +352,8 @@ services:
       MACHINE_LEARNING_MODEL_REVISION: v2
     devices:
       - /dev/dri:/dev/dri
+    healthcheck:
+      disable: false
 
 
 #  jellystat: # reverse proxy to http://jellystat:3000
@@ -713,7 +717,7 @@ services:
     container_name: immich-redis
     image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
-      test: redis-cli ping || exit 1
+      test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
 #  rewind:
