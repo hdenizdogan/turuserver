@@ -488,8 +488,8 @@ services:
     #          - GITHUB_TOKEN=ghp_yourtoken # Optional: GitHub Personal Access Token for higher API rate limits (60/hr without, 5000/hr with token)
     #          - TELEMETRY=off # uncomment to switch off the anonymous weekly usage report
     #          - SPORTARR_NET=on # uncomment to read Sportarr league artwork from sportarr.net
-#    ports:
-#      - 6246:6246
+    ports:
+      - 6246:6246
     restart: unless-stopped
     healthcheck: # already baked into the image; included here so you can tune it
       test: [ 'CMD', '/opt/app/healthcheck.sh' ]
