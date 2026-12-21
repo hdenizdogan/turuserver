@@ -475,13 +475,12 @@ services:
   maintainerr: # reverse proxy to http://maintainerr:6246
     image: ghcr.io/maintainerr/maintainerr:latest # or ghcr.io/maintainerr/maintainerr:development (to test unreleased changes)
     container_name: maintainerr
+    user: ${PUID}:${PGID}
     volumes:
       - /mnt/media/Shows:/mnt/media/Shows
       - /mnt/media/Movies:/mnt/media/Movies
       - /mnt/docker/maintainerr:/opt/data
     environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
       - TZ=${TZ}
     #          - BASE_PATH=/maintainerr # uncomment if you're serving maintainerr from a subdirectory
     #          - UI_HOSTNAME=:: # uncomment if you want to listen on IPv6 instead (default 0.0.0.0)
