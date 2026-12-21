@@ -152,6 +152,8 @@ services:
     image: mauricenino/dashdot:nvidia
     container_name: dash
     restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
     privileged: true
 #    ports:
 #      - "3001:3001"
