@@ -110,6 +110,10 @@ lingarr.{$DOMAIN} {
 	reverse_proxy lingarr:9876
 }
 
+maintainerr.{$DOMAIN} {
+	reverse_proxy maintainerr:6246
+}
+
 metube.{$DOMAIN} {
 	reverse_proxy metube:8081
 }
