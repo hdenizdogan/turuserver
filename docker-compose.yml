@@ -219,19 +219,19 @@ services:
       - /mnt/docker/flaresolverr:/config
 
 
-#  glances:
-#    image: nicolargo/glances:latest
-#    container_name: glances
-#    restart: unless-stopped
-#    pid: host               # so it can see host processes
-#    network_mode: host      # gives accurate network metrics & web access
-#    privileged: true        # needed for sensors & iGPU info
-#    volumes:
-#      - /var/run/docker.sock:/var/run/docker.sock:ro# show Docker containers
-#      - /etc/hostname:/etc/hostname:ro
-#      - /etc/os-release:/etc/os-release:ro
-#    environment:
-#      - GLANCES_OPT=-w    # start in web server mode
+glances: # reverse proxy to http://glances:61208
+  image: nicolargo/glances:latest-full
+  container_name: glances
+  restart: unless-stopped
+  pid: host
+#  ports:
+#    - "61208:61208"
+  environment:
+    - GLANCES_OPT=-w
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - /:/rootfs:ro
+    - /dev/dri:/dev/dri
 
 #  holyarrs: # reverse proxy to http://holyarrs:6262
 #    image: holyarrs/holyarrs:latest
