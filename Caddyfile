@@ -78,6 +78,10 @@ feishin.{$DOMAIN} {
 	reverse_proxy feishin:9180
 }
 
+glances.{$DOMAIN} {
+	reverse_proxy glances:61208
+}
+
 holyarrs.{$DOMAIN} {
 	reverse_proxy holyarrs:6262
 }
