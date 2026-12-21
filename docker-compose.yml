@@ -149,7 +149,7 @@ services:
 
 
   dash: # reverse proxy to 3001
-    image: mauricenino/dashdot:nvidia
+    image: mauricenino/dashdot:latest
     container_name: dash
     restart: unless-stopped
     devices:
@@ -158,7 +158,7 @@ services:
 #    ports:
 #      - "3001:3001"
     environment:
-      - DASHDOT_WIDGET_LIST=os,cpu,storage,ram,network,gpu
+      - DASHDOT_WIDGET_LIST=os,cpu,storage,ram,network
       - DASHDOT_SHOW_DASH_VERSION=bottom_right
       - DASHDOT_ENABLE_CPU_TEMPS=true
       - DASHDOT_ALWAYS_SHOW_PERCENTAGES=true
@@ -219,19 +219,19 @@ services:
       - /mnt/docker/flaresolverr:/config
 
 
-  glances: # reverse proxy to http://glances:61208
-    image: nicolargo/glances:latest-full
-    container_name: glances
-    restart: unless-stopped
-    pid: host
+#  glances: # reverse proxy to http://glances:61208
+#    image: nicolargo/glances:latest-full
+#    container_name: glances
+#    restart: unless-stopped
+#    pid: host
   #  ports:
   #    - "61208:61208"
-    environment:
-      - GLANCES_OPT=-w
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /:/rootfs:ro
-      - /dev/dri:/dev/dri
+#    environment:
+#      - GLANCES_OPT=-w
+#    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock:ro
+#      - /:/rootfs:ro
+#      - /dev/dri:/dev/dri
 
 #  holyarrs: # reverse proxy to http://holyarrs:6262
 #    image: holyarrs/holyarrs:latest
