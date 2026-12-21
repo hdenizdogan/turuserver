@@ -219,19 +219,19 @@ services:
       - /mnt/docker/flaresolverr:/config
 
 
-glances: # reverse proxy to http://glances:61208
-  image: nicolargo/glances:latest-full
-  container_name: glances
-  restart: unless-stopped
-  pid: host
-#  ports:
-#    - "61208:61208"
-  environment:
-    - GLANCES_OPT=-w
-  volumes:
-    - /var/run/docker.sock:/var/run/docker.sock:ro
-    - /:/rootfs:ro
-    - /dev/dri:/dev/dri
+  glances: # reverse proxy to http://glances:61208
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    restart: unless-stopped
+    pid: host
+  #  ports:
+  #    - "61208:61208"
+    environment:
+      - GLANCES_OPT=-w
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /:/rootfs:ro
+      - /dev/dri:/dev/dri
 
 #  holyarrs: # reverse proxy to http://holyarrs:6262
 #    image: holyarrs/holyarrs:latest
