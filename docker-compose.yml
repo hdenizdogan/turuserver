@@ -149,7 +149,7 @@ services:
 
 
   dash: # reverse proxy to 3001
-    image: mauricenino/dashdot:latest
+    image: mauricenino/dashdot:nvidia
     container_name: dash
     restart: unless-stopped
     privileged: true
