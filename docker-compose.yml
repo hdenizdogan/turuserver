@@ -478,6 +478,7 @@ services:
     volumes:
       - /mnt/media/Shows:/mnt/media/Shows
       - /mnt/media/Movies:/mnt/media/Movies
+      - /mnt/docker/maintainerr:/opt/data
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
