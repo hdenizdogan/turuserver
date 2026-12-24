@@ -472,31 +472,33 @@ services:
 #      - /mnt/docker/libretranslate/db:/app/db
 #      - /mnt/docker/libretranslate/local:/home/libretranslate/.local
 
-#  maintainerr: # reverse proxy to http://maintainerr:6246
-#    image: ghcr.io/maintainerr/maintainerr:latest # or ghcr.io/maintainerr/maintainerr:development (to test unreleased changes)
-#    container_name: maintainerr
-#    user: ${PUID}:${PGID}
-#    volumes:
-#      - /mnt/media/Shows:/mnt/media/Shows
-#      - /mnt/media/Movies:/mnt/media/Movies
-#      - /mnt/docker/maintainerr:/opt/data
-#    environment:
-#      - TZ=${TZ}
-#    #          - BASE_PATH=/maintainerr # uncomment if you're serving maintainerr from a subdirectory
-#    #          - UI_HOSTNAME=:: # uncomment if you want to listen on IPv6 instead (default 0.0.0.0)
-#    #          - UI_PORT=6247 # uncomment to change the UI port (default 6246)
-#    #          - GITHUB_TOKEN=ghp_yourtoken # Optional: GitHub Personal Access Token for higher API rate limits (60/hr without, 5000/hr with token)
-#    #          - TELEMETRY=off # uncomment to switch off the anonymous weekly usage report
-#    #          - SPORTARR_NET=on # uncomment to read Sportarr league artwork from sportarr.net
-#    ports:
-#      - 6246:6246
-#    restart: unless-stopped
-#    healthcheck: # already baked into the image; included here so you can tune it
-#      test: [ 'CMD', '/opt/app/healthcheck.sh' ]
-#      interval: 30s
-#      timeout: 5s
-#      start_period: 40s
-#      retries: 3
+  maintainerr: # reverse proxy to http://maintainerr:6246
+    image: ghcr.io/maintainerr/maintainerr:latest # or ghcr.io/maintainerr/maintainerr:development (to test unreleased changes)
+    container_name: maintainerr
+    user: ${PUID}:${PGID}
+    volumes:
+      - /mnt/media/Shows:/mnt/media/Shows
+      - /mnt/media/Movies:/mnt/media/Movies
+      - /mnt/docker/maintainerr:/opt/data
+    environment:
+      - TZ=${TZ}
+    #          - BASE_PATH=/maintainerr # uncomment if you're serving maintainerr from a subdirectory
+    #          - UI_HOSTNAME=:: # uncomment if you want to listen on IPv6 instead (default 0.0.0.0)
+    #          - UI_PORT=6247 # uncomment to change the UI port (default 6246)
+    #          - GITHUB_TOKEN=ghp_yourtoken # Optional: GitHub Personal Access Token for higher API rate limits (60/hr without, 5000/hr with token)
+    #          - TELEMETRY=off # uncomment to switch off the anonymous weekly usage report
+    #          - SPORTARR_NET=on # uncomment to read Sportarr league artwork from sportarr.net
+    ports:
+      - 6246:6246
+    restart: unless-stopped
+    healthcheck: # already baked into the image; included here so you can tune it
+      test: [ 'CMD', '/opt/app/healthcheck.sh' ]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+
 #  meilisearch: # reverse proxy to http://meilisearch:7700
 #    image: getmeili/meilisearch:latest
 #    container_name: meilisearch
