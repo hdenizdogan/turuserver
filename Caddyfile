@@ -78,6 +78,10 @@ feishin.{$DOMAIN} {
 	reverse_proxy feishin:9180
 }
 
+glances.{$DOMAIN} {
+	reverse_proxy glances:61208
+}
+
 holyarrs.{$DOMAIN} {
 	reverse_proxy holyarrs:6262
 }
@@ -143,6 +147,10 @@ qbittorrent.{$DOMAIN} {
 
 radarr.{$DOMAIN} {
 	reverse_proxy radarr:7878
+}
+
+reclaimerr.{$DOMAIN} {
+	reverse_proxy reclaimerr:8000
 }
 
 rewind.{$DOMAIN} {

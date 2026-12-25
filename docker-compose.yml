@@ -152,6 +152,8 @@ services:
     image: mauricenino/dashdot:latest
     container_name: dash
     restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
     privileged: true
 #    ports:
 #      - "3001:3001"
@@ -168,7 +170,7 @@ services:
 
   database:
     container_name: immich-postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
   #    labels:
   #      com.centurylinklabs.watchtower.enable: false
     environment:
@@ -179,7 +181,7 @@ services:
       DB_STORAGE_TYPE: SSD
     volumes:
     # Do not edit the next line. If you want to change the database storage location on your system, edit the value of DB_DATA_LOCATION in the .env file
-      - /mnt/docker/immich/postgres:/var/lib/postgresql/data
+      - /mnt/docker/immich/postgres:/var/lib/postgresql
     shm_size: 128mb
     restart: unless-stopped
 
@@ -217,19 +219,19 @@ services:
       - /mnt/docker/flaresolverr:/config
 
 
-#  glances:
-#    image: nicolargo/glances:latest
+#  glances: # reverse proxy to http://glances:61208
+#    image: nicolargo/glances:latest-full
 #    container_name: glances
 #    restart: unless-stopped
-#    pid: host               # so it can see host processes
-#    network_mode: host      # gives accurate network metrics & web access
-#    privileged: true        # needed for sensors & iGPU info
-#    volumes:
-#      - /var/run/docker.sock:/var/run/docker.sock:ro# show Docker containers
-#      - /etc/hostname:/etc/hostname:ro
-#      - /etc/os-release:/etc/os-release:ro
+#    pid: host
+  #  ports:
+  #    - "61208:61208"
 #    environment:
-#      - GLANCES_OPT=-w    # start in web server mode
+#      - GLANCES_OPT=-w
+#    volumes:
+#      - /var/run/docker.sock:/var/run/docker.sock:ro
+#      - /:/rootfs:ro
+#      - /dev/dri:/dev/dri
 
 #  holyarrs: # reverse proxy to http://holyarrs:6262
 #    image: holyarrs/holyarrs:latest
@@ -319,11 +321,12 @@ services:
 
   immich: # reverse proxy to 2283
     container_name: immich
-    image: ghcr.io/immich-app/immich-server:v3
+    image: ghcr.io/immich-app/immich-server:v4
     devices:
       - /dev/dri:/dev/dri
     volumes:
       - /mnt/immichdata:/data
+      - /mnt/docker/immich/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     environment:
       - DB_PASSWORD=${DB_PASSWORD}
@@ -335,6 +338,8 @@ services:
       - redis
       - database
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 
   immich-machine-learning:
@@ -349,6 +354,8 @@ services:
       MACHINE_LEARNING_MODEL_REVISION: v2
     devices:
       - /dev/dri:/dev/dri
+    healthcheck:
+      disable: false
 
 
 #  jellystat: # reverse proxy to http://jellystat:3000
@@ -707,12 +714,24 @@ services:
       - /mnt/media/Manual Download:/Manual Download
       - /mnt/media/downloads:/downloads
 
+  reclaimerr:
+    image: ghcr.io/jessielw/reclaimerr:latest
+    container_name: reclaimerr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /mnt/docker/reclaimerr:/app/data
+      - /mnt/media:/media
+    ports:
+      - "8000:8000"
+
 
   redis: # for immich
     container_name: immich-redis
     image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
-      test: redis-cli ping || exit 1
+      test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
 #  rewind:
