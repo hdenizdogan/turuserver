@@ -669,19 +669,20 @@ services:
 #    volumes:
 #      - /var/run/docker.sock:/var/run/docker.sock
 #      - /mnt/docker/portainer:/data
-#
-#  prowlarr: # reverse proxy to http://prowlarr:9696
-#    image: lscr.io/linuxserver/prowlarr:latest
-#    container_name: prowlarr
-#    restart: unless-stopped
-##    ports:
-##      - "9696:9696"
-#    environment:
-#      - PUID=${PUID}
-#      - PGID=${PGID}
-#      - TZ=${TZ}
-#    volumes:
-#      - /mnt/docker/prowlarr:/config
+
+
+prowlarr: # reverse proxy to http://prowlarr:9696
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+#    ports:
+#      - "9696:9696"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - /mnt/docker/prowlarr:/config
 
 
   qbittorrent: # reverse proxy to http://qbittorrent:8080
