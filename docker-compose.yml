@@ -207,16 +207,20 @@ services:
 
 
   flaresolverr: # reverse proxy to http://flaresolverr:8191
-    image: flaresolverr/flaresolverr:latest
+    image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
     restart: unless-stopped
     environment:
       - LOG_LEVEL=info
+      - LOG_HTML=false
       - CAPTCHA_SOLVER=none
- #   ports:
- #     - "8191:8191"
-    volumes:
-      - /mnt/docker/flaresolverr:/config
+      - TZ=${TZ}
+    tmpfs:
+      - /tmp:size=256M,mode=1777
+#    ports:
+#     - "8191:8191"
+#    volumes:
+#      - /mnt/docker/flaresolverr:/config
 
 
 #  glances: # reverse proxy to http://glances:61208
