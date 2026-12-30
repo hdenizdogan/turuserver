@@ -671,7 +671,7 @@ services:
 #      - /mnt/docker/portainer:/data
 
 
-prowlarr: # reverse proxy to http://prowlarr:9696
+  prowlarr: # reverse proxy to http://prowlarr:9696
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     restart: unless-stopped
